@@ -9,7 +9,7 @@
 
 ## Objective
 
-Test whether the login endpoint at `testphp.vulnweb.com/login.php` is vulnerable to credential brute forcing by iterating through a list of passwords with Burp Intruder.
+Test whether the login endpoint at `testphp.vulnweb.com/login.php` is vulnerable to credential brute forcing by iterating through a list of common credentials with Burp Intruder.
 
 ---
 
@@ -25,7 +25,7 @@ With the request captured in HTTP History, I right-clicked and selected **Send t
 
 ### Step 2: Configure the Intruder Attack
 
-In Intruder, I set the attack type to **Sniper** and marked the `uname` parameter value as the payload position — this is the field that will be iterated through the wordlist.
+In Intruder, I set the attack type to **Sniper** and marked three payload positions, including the `uname` and `pass` values in the POST body. Sniper tests one position at a time with the same wordlist, so each field is tried independently.
 
 ![Configure Intruder payload position](02-send-to-intruder.png)
 
@@ -37,7 +37,7 @@ In the Payloads tab, I selected **Simple list** as the payload type and added a 
 
 ### Step 4: Run the Attack and Identify the Hit
 
-After launching the attack, I sorted results by **Response Length**. All failed attempts returned similar small response sizes. One payload returned a significantly larger response (~4898 bytes vs ~208 bytes for failures), indicating a successful login — the server returned actual page content instead of an error redirect.
+After launching the attack, I sorted results by **Response Length**. All failed attempts returned similar small response sizes. One request stood out: payload `test` in the `pass` position (request body `uname=test&pass=test`) returned **200 OK with 6,256 bytes**, while every failed attempt returned a **302 redirect of 258 bytes**. That indicates a successful login — the server returned the authenticated page instead of redirecting back to the login form.
 
 ![Intruder results — one hit stands out](04-attack-results.png)
 
